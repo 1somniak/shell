@@ -39,6 +39,14 @@ PageBase {
         }
 
         ToggleRow {
+            enabled: Config.dashboard.showOnHover
+            text: Tr.tr("Show arrow on hover")
+            subtext: Tr.tr("Click an arrow to open instead of opening directly")
+            checked: Config.dashboard.showArrowOnHover
+            onToggled: GlobalConfig.dashboard.showArrowOnHover = checked
+        }
+
+        ToggleRow {
             last: true
             text: Tr.tr("Show clock seconds")
             subtext: Tr.tr("Display seconds for the clock in the main panel")

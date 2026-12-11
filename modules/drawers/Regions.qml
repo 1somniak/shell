@@ -28,6 +28,12 @@ Region {
     }
 
     R {
+        panel: root.panels.dashboardHandle
+        y: 0
+        height: panel.height * (1 - root.panels.dashboardHandle.offsetScale) + root.borderThickness
+    }
+
+    R {
         panel: root.panels.launcher
         y: root.win.height - height
         height: panel.height * (1 - root.panels.launcher.offsetScale) + root.borderThickness

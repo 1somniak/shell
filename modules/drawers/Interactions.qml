@@ -23,6 +23,7 @@ CustomMouseArea {
     property bool osdShortcutActive
     property bool utilitiesShortcutActive
     property bool sidebarShortcutActive
+    readonly property bool dashboardArrowMode: Config.dashboard.showOnHover && Config.dashboard.showArrowOnHover
 
     function withinPanelHeight(panel: Item, x: real, y: real): bool {
         const panelY = root.borderThickness + panel.y;
@@ -52,6 +53,15 @@ CustomMouseArea {
         return y > height - Math.max(Config.border.minThickness, Config.border.thickness + panelHeight) - (isCorner ? Config.border.rounding : 0) && withinPanelWidth(panel, x, y);
     }
 
+    // Full (non-animated) area of the dashboard arrow handle, so it stays stable while the handle animates
+    function inDashboardHandleZone(x: real, y: real): bool {
+        return dashboardArrowMode && y < Math.max(Config.border.minThickness, Config.border.thickness + panels.dashboardHandle.implicitHeight) && withinPanelWidth(panels.dashboardHandle, x, y);
+    }
+
+    function inDashboardArea(x: real, y: real): bool {
+        return inTopPanel(panels.dashboard, x, y) || inDashboardHandleZone(x, y);
+    }
+
     function onWheel(event: WheelEvent): void {
         if (fullscreen)
             return;
@@ -75,6 +85,7 @@ CustomMouseArea {
 
             if (!dashboardShortcutActive)
                 screenState.dashboard = false;
+            panels.dashboardHandle.shown = false;
 
             if (!utilitiesShortcutActive)
                 screenState.utilities = false;
@@ -211,8 +222,15 @@ CustomMouseArea {
                 screenState.launcher = false;
         }
 
-        // Show dashboard on hover
-        const showDashboard = Config.dashboard.showOnHover && inTopPanel(panels.dashboard, x, y);
+        // Show dashboard on hover (in arrow mode, hover only reveals the arrow and keeps an open dashboard open)
+        let showDashboard;
+        if (dashboardArrowMode) {
+            panels.dashboardHandle.shown = !screenState.dashboard && inDashboardHandleZone(x, y);
+            showDashboard = screenState.dashboard && inDashboardArea(x, y);
+        } else {
+            panels.dashboardHandle.shown = false;
+            showDashboard = Config.dashboard.showOnHover && inTopPanel(panels.dashboard, x, y);
+        }
 
         // Always update visibility based on hover if not in shortcut mode
         if (!dashboardShortcutActive) {
@@ -261,7 +279,7 @@ CustomMouseArea {
                 root.sidebarShortcutActive = false;
 
                 // Also hide dashboard and OSD if they're not being hovered
-                const inDashboardArea = root.inTopPanel(root.panels.dashboard, root.mouseX, root.mouseY);
+                const inDashboardArea = root.inDashboardArea(root.mouseX, root.mouseY);
                 const inOsdArea = root.inRightPanel(root.panels.osdWrapper, root.mouseX, root.mouseY);
 
                 if (!inDashboardArea) {
@@ -277,10 +295,11 @@ CustomMouseArea {
         function onDashboardChanged() {
             if (root.screenState.dashboard) {
                 // Dashboard became visible, immediately check if this should be shortcut mode
-                const inDashboardArea = root.inTopPanel(root.panels.dashboard, root.mouseX, root.mouseY);
+                const inDashboardArea = root.inDashboardArea(root.mouseX, root.mouseY);
                 if (!inDashboardArea) {
                     root.dashboardShortcutActive = true;
                 }
+                root.panels.dashboardHandle.shown = false;
             } else {
                 // Dashboard hidden, clear shortcut flag
                 root.dashboardShortcutActive = false;

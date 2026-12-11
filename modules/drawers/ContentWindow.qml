@@ -174,6 +174,13 @@ StyledWindow {
         }
 
         PanelBg {
+            id: dashHandleBg
+
+            panel: panels.dashboardHandle
+            deformAmount: 0.1
+        }
+
+        PanelBg {
             id: launcherBg
 
             panel: panels.launcher
@@ -264,6 +271,9 @@ StyledWindow {
 
             dashboard.transform: Matrix4x4 {
                 matrix: dashBg.deformMatrix
+            }
+            dashboardHandle.transform: Matrix4x4 {
+                matrix: dashHandleBg.deformMatrix
             }
             launcher.transform: Matrix4x4 {
                 matrix: launcherBg.deformMatrix

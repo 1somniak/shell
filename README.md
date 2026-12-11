@@ -659,6 +659,7 @@ For example, to automatically hide the bar on the monitor named `DP-1`:
     "dashboard": {
         "enabled": true,
         "showOnHover": true,
+        "showArrowOnHover": false,
         "showDashboard": true,
         "showMedia": true,
         "showPerformance": true,
