@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Shapes
 import Caelestia.Config
 import qs.components
 import qs.services
@@ -12,23 +13,46 @@ Item {
 
     visible: offsetScale < 1
     anchors.topMargin: (-implicitHeight - 5) * offsetScale
-    implicitWidth: 64
-    implicitHeight: 28
+    implicitWidth: 128
+    implicitHeight: 32
     opacity: 1 - offsetScale
 
     Behavior on offsetScale {
         Anim {}
     }
 
-    StateLayer {
-        radius: Tokens.rounding.extraLarge
+    // Plain click area: no hover/press highlight
+    MouseArea {
+        anchors.fill: parent
+        cursorShape: Qt.PointingHandCursor
         onClicked: root.screenState.dashboard = true
     }
 
-    MaterialIcon {
+    // Thick downward chevron
+    Shape {
         anchors.centerIn: parent
-        text: "keyboard_arrow_down"
-        color: Colours.palette.m3onSurfaceVariant
-        fontStyle: Tokens.font.icon.medium
+        width: 26
+        height: 13
+        preferredRendererType: Shape.CurveRenderer
+
+        ShapePath {
+            strokeWidth: 5
+            strokeColor: Colours.palette.m3onSurface
+            fillColor: "transparent"
+            capStyle: ShapePath.RoundCap
+            joinStyle: ShapePath.RoundJoin
+
+            startX: 0
+            startY: 0
+
+            PathLine {
+                x: 13
+                y: 13
+            }
+            PathLine {
+                x: 26
+                y: 0
+            }
+        }
     }
 }
